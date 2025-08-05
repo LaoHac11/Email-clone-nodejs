@@ -1,0 +1,100 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/index.css">
+    <title>WPR</title>
+    <style>
+        .header__container {
+            background-color: #fff;
+            box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header__container--title h4 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        #btn {
+            background-color: #ff4d4d;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        #btn:hover {
+            background-color: #ff3333;
+        }
+
+        .toaster {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            font-size: 14px;
+            transform: translateX(-50%);
+            background-color: #1fc85c;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header__container">
+        <div class="header__container--title">
+            <h4>
+                <%= username %>
+            </h4>
+        </div>
+        <button id="btn">Sign out</button>
+    </div>
+    <div id="toaster" class="toaster"></div>
+
+    <script>
+        const btn = document.getElementById("btn");
+
+        const signOut = async () => {
+            try {
+                const response = await fetch('/signout', {
+                    method: "post",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                });
+                showToaster("Sign out successfully!", 'success');
+                setTimeout(() => {
+                    window.location.replace('/');
+                }, 1000);
+            } catch (err) {
+                showToaster('Error signing out: ' + err.message, 'error');
+            }
+        };
+
+        function showToaster(message, type) {
+            const toaster = document.getElementById('toaster');
+            toaster.textContent = message;
+            toaster.style.backgroundColor = type === 'success' ? '#1fc85c' : 'red';
+            toaster.style.display = 'block';
+            setTimeout(() => {
+                toaster.style.display = 'none';
+            }, 2000);
+        }
+
+        btn.addEventListener("click", signOut);
+    </script>
+</body>
+
+</html>

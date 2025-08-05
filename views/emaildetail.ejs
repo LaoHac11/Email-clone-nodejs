@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email detail page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f3f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+        }
+
+        .menu-container {
+            margin-right: 20px;
+        }
+
+        .content-container {
+            width: 80%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .subject-container {
+            border-top: 1px dashed gray;
+            font-size: 20px;
+            display: flex;
+            gap: 6px;
+            padding: 10px 0;
+        }
+
+        .attach-container {
+            border-top: 1px solid gray;
+            display: flex;
+            gap: 6px;
+            padding: 10px 0;
+        }
+
+        #subject {
+            font-weight: 600;
+        }
+
+        a {
+            color: #1a73e8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="menu-container">
+            <%- include('layout/menu') %>
+        </div>
+        <div class="content-container">
+            <%- include('layout/header', {username}) %>
+                <h1>Email detail</h1>
+                <div class="subject-container">
+                    <p id="subject">Subject:</p>
+                    <p>
+                        <%= email.subject %>
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <%= email.body %>
+                    </p>
+                </div>
+                <% if (email.attachment_path !==null && email.attachment_path !==undefined &&
+                    email.attachment_path.length> 0) { %>
+                    <div class="attach-container">
+                        <p>Attach:</p>
+                        <p><a href="#">
+                                <%= email.attachment_path %>
+                            </a></p>
+                    </div>
+                    <% } %>
+        </div>
+    </div>
+
+    <script>
+        const attach = document.getElementsByTagName("a")[0];
+        if (attach) {
+            const urlAttach = document.getElementsByTagName("a")[0].textContent;
+
+            attach.addEventListener("click", async (event) => {
+                event.preventDefault();
+                await fetch(urlAttach)
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const aElement = document.createElement('a');
+                        aElement.setAttribute('download', urlAttach);
+                        const href = URL.createObjectURL(blob);
+                        aElement.href = href;
+                        aElement.setAttribute('target', '_blank');
+                        aElement.click();
+                        URL.revokeObjectURL(href);
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>

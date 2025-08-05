@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Outbox</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f3f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+        }
+
+        .menu-container {
+            margin-right: 20px;
+        }
+
+        .content-container {
+            width: 80%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .outbox-list {
+            width: 100%;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .outbox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            border-bottom: 1px solid #ebeef4;
+            background-color: #fff;
+            transition: background 0.3s;
+        }
+
+        .outbox-item:hover {
+            background-color: #f1f3f6;
+            cursor: pointer;
+        }
+
+        .outbox-sender {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 25%;
+        }
+
+        .outbox-title {
+            width: 55%;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .outbox-title a {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .outbox-title a:hover {
+            text-decoration: underline;
+        }
+
+        .outbox-action {
+            width: 20%;
+            text-align: right;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .btn-delete {
+            display: flex;
+            justify-content: flex-end;
+            padding: 10px;
+        }
+
+        #delete {
+            background-color: #ff4d4d;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #delete:hover {
+            background-color: #ff3333;
+        }
+
+        .toaster {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            font-size: 14px;
+            transform: translateX(-50%);
+            background-color: #1fc85c;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .empty-outbox {
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="menu-container">
+            <%- include('layout/menu') %>
+        </div>
+        <div class="content-container">
+            <%- include('layout/header', { username: username }) %>
+                <h1>Outbox</h1>
+                <div class="outbox-list">
+                    <% if (sentEmailList.length===0) { %>
+                        <div class="empty-outbox">Your outbox is empty.</div>
+                        <% } else { %>
+                            <div class="btn-delete">
+                                <button id="delete">Delete</button>
+                            </div>
+                            <% sentEmailList.forEach(function(sentEmail) { %>
+                                <div class="outbox-item">
+                                    <div class="outbox-sender">
+                                        <input type="checkbox" id="outbox" name="outbox" value="<%= sentEmail.id %>"
+                                            style="cursor: pointer;">
+                                        <label for="outbox"></label>
+                                        <p>
+                                            <%= sentEmail.recipient_fullname %>
+                                        </p>
+                                    </div>
+                                    <p class="outbox-title">
+                                        <a href="/email-detail?emailId=<%= sentEmail.id %>">
+                                            <%= sentEmail.subject %>
+                                        </a>
+                                    </p>
+                                    <div class="outbox-action">
+                                        <p class="outbox-time">
+                                            <%= formatDate(sentEmail.sent_at) %>
+                                        </p>
+                                    </div>
+                                </div>
+                                <% }); %>
+                                    <% } %>
+                </div>
+                <%- include('layout/pagination', { currentPage: new Number(currentPage), totalPages: totalPages,
+                    url: "/outbox" }) %>
+        </div>
+    </div>
+    <div id="toaster" class="toaster"></div>
+
+    <script lang="js">
+        const outboxItems = document.querySelectorAll('div.outbox-item');
+        const deleteBtn = document.getElementById("delete");
+
+        const deleteEmail = async () => {
+            const checkedCheckboxes = document.querySelectorAll("input[name='outbox']:checked");
+            const ids = Array.from(checkedCheckboxes).map(checkbox => checkbox.value);
+
+            const outboxItemsSelected = Array.from(outboxItems).filter(function (div) {
+                return div.querySelector('input[name="outbox"]:checked');
+            });
+
+            if (ids.length <= 0) {
+                showToaster("Nothing to delete", 'error');
+                return;
+            }
+
+            const formData = { ids: ids };
+
+            try {
+                const response = await fetch('/delete-outbox', {
+                    method: "post",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(formData),
+                });
+                const result = await response.json();
+                if (result.error) {
+                    showToaster(result.error, 'error');
+                } else {
+                    Array.from(outboxItemsSelected).map(item => item.remove());
+                    showToaster("Emails deleted successfully", 'success');
+                }
+            } catch (err) {
+                showToaster('Error deleting emails: ' + err.message, 'error');
+            }
+        };
+
+        function showToaster(message, type) {
+            const toaster = document.getElementById('toaster');
+            toaster.textContent = message;
+            toaster.style.backgroundColor = type === 'success' ? '#1fc85c' : 'red';
+            toaster.style.display = 'block';
+            setTimeout(() => {
+                toaster.style.display = 'none';
+            }, 3000);
+        }
+
+        deleteBtn.addEventListener("click", deleteEmail);
+    </script>
+</body>
+
+</html>

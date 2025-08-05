@@ -1,0 +1,78 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/index.css">
+    <title>WPR</title>
+    <style>
+        .menu__container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .menu__item {
+            padding: 10px 20px;
+            cursor: pointer;
+            width: 200px;
+            font-family: Roboto, Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 4px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .menu__item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .menu-active {
+            background-color: #1a73e8;
+            color: #fff;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="menu__container">
+        <div id="compose" class="menu__item">Compose</div>
+        <div id="inbox" class="menu__item">Inbox</div>
+        <div id="outbox" class="menu__item">Outbox</div>
+    </div>
+
+    <script>
+        const compose = document.getElementById("compose");
+        const inbox = document.getElementById("inbox");
+        const outbox = document.getElementById("outbox");
+
+        compose.addEventListener("click", () => {
+            window.location.replace("/compose");
+        });
+
+        inbox.addEventListener("click", () => {
+            window.location.replace("/inbox");
+        });
+
+        outbox.addEventListener("click", () => {
+            window.location.replace("/outbox");
+        });
+
+        const currentPath = window.location.pathname;
+        if (currentPath.includes("compose")) {
+            compose.classList.add("menu-active");
+        } else if (currentPath.includes("inbox")) {
+            inbox.classList.add("menu-active");
+        } else if (currentPath.includes("outbox")) {
+            outbox.classList.add("menu-active");
+        }
+    </script>
+</body>
+
+</html>

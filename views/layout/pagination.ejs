@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div>
+        <% if (totalPages> 1) { %>
+            <div class="pagination">
+                <% if (currentPage> 1) { %>
+                    <a href="<%= `${url}?page=${currentPage - 1}` %>" class="pagination-link">&laquo;</a>
+                    <% } %>
+                        <% for (let i=1; i <=totalPages; i++) { %>
+                            <% if (i===Number(currentPage)) { %>
+                                <span class="pagination-link current-page">
+                                    <%= i %>
+                                </span>
+                                <% } else { %>
+                                    <a href="<%= `${url}?page=${i}` %>" class="pagination-link">
+                                        <%= i %>
+                                    </a>
+                                    <% } %>
+                                        <% } %>
+                                            <% if (currentPage < totalPages) { %>
+                                                <a href="<%= `${url}?page=${currentPage + 1}` %>"
+                                                    class="pagination-link">&raquo;</a>
+                                                <% } %>
+            </div>
+            <% } %>
+    </div>
+</body>
+
+<style>
+    .pagination {
+        width: 100%;
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .pagination-link {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 4px;
+        background-color: #f1f3f4;
+        color: #333;
+        text-decoration: none;
+        font-size: 14px;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .pagination-link:hover {
+        background-color: #e0e0e0;
+    }
+
+    .current-page {
+        background-color: #1a73e8;
+        color: #fff;
+        font-weight: bold;
+    }
+</style>
+
+</html>

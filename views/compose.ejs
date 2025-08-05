@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compose</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f3f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+        }
+
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+        }
+
+        .menu-container {
+            margin-right: 20px;
+        }
+
+        .content-container {
+            width: 80%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select,
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .send-email-btn {
+            background-color: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .send-email-btn:hover {
+            background-color: #155ab6;
+        }
+
+        .toaster {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            font-size: 14px;
+            transform: translateX(-50%);
+            background-color: #1fc85c;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .file-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .file-input {
+            width: 0.1px;
+            height: 0.1px;
+            opacity: 0;
+            overflow: hidden;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .file-input-label {
+            background-color: #1a73e8;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .file-input-label:hover {
+            background-color: #155ab6;
+        }
+
+        .file-name {
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="menu-container">
+            <%- include('layout/menu') %>
+        </div>
+        <div class="content-container">
+            <%- include('layout/header') %>
+                <h1>
+                    <%= title %>
+                </h1>
+                <form action="/send-email" method="post" enctype="multipart/form-data">
+                    <label for="recipients">Choose a recipient:</label>
+                    <select name="recipientId" id="recipients">
+                        <% recipientList.forEach(function(recipient) { %>
+                            <option value="<%= recipient.id %>">
+                                <%= recipient.username %>
+                            </option>
+                            <% }); %>
+                    </select>
+
+                    <label for="subject">Enter subject (not required):</label>
+                    <textarea name="subject" id="subject"></textarea>
+
+                    <label for="body">Enter body (not required):</label>
+                    <textarea name="body" id="body"></textarea>
+
+                    <label for="attachment">Choose attachment (not required):</label>
+                    <div class="file-input-container">
+                        <input id="attachment" name="attachment" type="file" class="file-input" />
+                        <label for="attachment" class="file-input-label">Choose file</label>
+                        <span id="file-name" class="file-name">No file chosen</span>
+                    </div>
+
+                    <div class="button-container">
+                        <button type="submit" id="sendEmailBtn" class="send-email-btn">Send email</button>
+                    </div>
+                </form>
+        </div>
+    </div>
+    <div id="toaster" class="toaster"></div>
+
+    <script lang="js">
+        const form = document.querySelector('form');
+        form.addEventListener('submit', handleSubmit);
+
+        const fileInput = document.getElementById('attachment');
+        const fileName = document.getElementById('file-name');
+
+        fileInput.addEventListener('change', function () {
+            fileName.textContent = this.files[0] ? this.files[0].name : 'No file chosen';
+        });
+
+        async function handleSubmit(event) {
+            const form = event.currentTarget;
+            const url = new URL(form.action);
+            const formData = new FormData(form);
+
+            const fetchOptions = {
+                method: 'POST',
+                body: formData
+            };
+
+            event.preventDefault();
+            try {
+                await fetch(url, fetchOptions);
+                showToaster('Your email sent successfully', 'success');
+            } catch (err) {
+                showToaster('Error sending email: ' + err, 'error');
+            }
+        }
+
+        function showToaster(message, type) {
+            const toaster = document.getElementById('toaster');
+            toaster.textContent = message;
+            toaster.style.backgroundColor = type === 'success' ? '#1fc85c' : 'red';
+            toaster.style.display = 'block';
+            setTimeout(() => {
+                toaster.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
